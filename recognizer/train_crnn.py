@@ -35,6 +35,7 @@ def main():
     ap.add_argument("--batch", type=int, default=64)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--out", default=str(ROOT / "weights" / "crnn_best.pt"))
+    ap.add_argument("--init", default=None, help="start from these weights")
     args = ap.parse_args()
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -52,6 +53,8 @@ def main():
     val_loader = DataLoader(val_ds, args.batch, shuffle=False, collate_fn=collate)
 
     model = CRNN().to(device)
+    if args.init:
+        model.load_state_dict(torch.load(args.init, map_location=device))
     criterion = nn.CTCLoss(blank=0, zero_infinity=True)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
 

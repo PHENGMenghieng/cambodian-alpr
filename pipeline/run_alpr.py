@@ -11,17 +11,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "recognizer"))
 from crnn import CRNN, decode_greedy  # noqa: E402
 from dataset import to_tensor  # noqa: E402
-
-# The registration number is the middle band of the plate.
-# Adjust these two numbers after you look at real plate crops.
-LINE_TOP, LINE_BOTTOM = 0.30, 0.78
+from plate_crop import number_region  # noqa: E402
 
 VIDEO_EXT = {".mp4", ".avi", ".mov", ".mkv"}
 
 
 def read_plate(crnn, plate_bgr, device):
-    h = plate_bgr.shape[0]
-    line = plate_bgr[int(h * LINE_TOP):int(h * LINE_BOTTOM)]
+    line = number_region(plate_bgr)
     if line.size == 0:
         return ""
     gray = cv2.cvtColor(line, cv2.COLOR_BGR2GRAY)
